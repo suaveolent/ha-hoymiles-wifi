@@ -47,9 +47,9 @@ async def test_device_parent(hass, caplog, key, serial_number, is_dtu):
     )
     entity.hass = hass
     info = entity.device_info
-    assert info is not entity._attr_device_info
-    assert "via_device_id" not in entity._attr_device_info
-    assert "via_device" not in entity._attr_device_info
+    assert info is not entity.device_info
+    assert "via_device_id" not in entity._device_info_fields
+    assert "via_device" not in entity._device_info_fields
     assert "via_device" not in info
     if is_dtu:
         assert "via_device_id" not in info

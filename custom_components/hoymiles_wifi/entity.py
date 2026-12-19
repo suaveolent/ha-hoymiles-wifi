@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers import device_registry as dr
@@ -80,30 +81,30 @@ class HoymilesEntity(Entity):
             )
             device_translation_key = "inverter"
 
-        device_info = DeviceInfo(
-            identifiers={(DOMAIN, serial_number)},
-            translation_key=device_translation_key,
-            manufacturer="Hoymiles",
-            serial_number=serial_number.upper(),
-            model=device_model,
-        )
-
-        self._attr_device_info = device_info
+        # Plain fields, as DeviceInfo must not be unpacked or modified since
+        # Home Assistant turned it into a dataclass.
+        self._device_info_fields: dict[str, Any] = {
+            "identifiers": {(DOMAIN, serial_number)},
+            "translation_key": device_translation_key,
+            "manufacturer": "Hoymiles",
+            "serial_number": serial_number.upper(),
+            "model": device_model,
+        }
 
     @property
     def device_info(self) -> DeviceInfo:
         """Link connected devices to the DTU owned by this config entry."""
-        device_info = DeviceInfo(**self._attr_device_info)
+        fields = dict(self._device_info_fields)
         if not self.entity_description.is_dtu_sensor:
             identifier = (DOMAIN, str(self._config_entry.data[CONF_DTU_SERIAL_NUMBER]))
             if hasattr(dr, "async_get_device_id_by_identifier"):
-                device_info["via_device_id"] = dr.async_get_device_id_by_identifier(
+                fields["via_device_id"] = dr.async_get_device_id_by_identifier(
                     self.hass, identifier, config_entry_id=self._config_entry.entry_id
                 )
             else:
                 # Compatibility with Home Assistant before the 2026.8 registry API.
-                device_info["via_device"] = identifier
-        return device_info
+                fields["via_device"] = identifier
+        return DeviceInfo(**fields)
 
 
 class HoymilesCoordinatorEntity(CoordinatorEntity, HoymilesEntity):

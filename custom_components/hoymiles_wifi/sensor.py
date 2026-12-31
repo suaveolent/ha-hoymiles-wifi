@@ -447,6 +447,15 @@ class HoymilesDataSensorEntity(HoymilesCoordinatorEntity, SensorEntity):
 
         new_native_value = self._read_coordinator_value()
 
+        # Some DTUs put the unsigned 16-bit word in the signed protobuf field.
+        # Decode it before scaling, leaving already negative readings alone.
+        if (
+            new_native_value is not None
+            and getattr(self.entity_description, "signed_16bit", False)
+            and 0x8000 <= new_native_value <= 0xFFFF
+        ):
+            new_native_value -= 0x10000
+
         if new_native_value is not None and self._conversion_factor is not None:
             new_native_value *= self._conversion_factor
 

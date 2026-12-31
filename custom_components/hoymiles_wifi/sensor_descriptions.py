@@ -52,6 +52,7 @@ class HoymilesSensorEntityDescription(
     requires_device_type: int = DeviceType.ALL_DEVICES
     reset_at_midnight: bool = False
     force_keep_maximum_within_day: bool = False
+    signed_16bit: bool = False
 
 
 @dataclass(frozen=True)
@@ -169,6 +170,7 @@ HOYMILES_SENSORS: tuple[HoymilesSensorEntityDescription, ...] = (
     HoymilesSensorEntityDescription(
         key="sgs_data[<inverter_count>].temperature",
         translation_key="inverter_temperature",
+        signed_16bit=True,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -285,6 +287,7 @@ HOYMILES_SENSORS: tuple[HoymilesSensorEntityDescription, ...] = (
     HoymilesSensorEntityDescription(
         key="tgs_data[<inverter_count>].temperature",
         translation_key="inverter_temperature",
+        signed_16bit=True,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
